@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3efe7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141a18" media="(prefers-color-scheme: dark)" />
+  <title>Breathing Room</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%235f8572'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Breathing Room" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#now" data-tab="now">
+      <span class="brand-mark" aria-hidden="true"></span>
+      Breathing Room
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#now" data-tab="now">Now</a>
+      <a href="#breathe" data-tab="breathe">Breathe</a>
+      <a href="#exercises" data-tab="exercises">Exercises</a>
+      <a href="#sounds" data-tab="sounds">Sounds</a>
+      <a href="#media" data-tab="media">Watch &amp; listen</a>
+      <a href="#saved" data-tab="saved">Saved</a>
+      <a href="#me" data-tab="me">Me</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- NOW -->
+    <section id="tab-now" class="panel" data-panel="now">
+      <p class="eyebrow" id="greeting">Hello</p>
+      <h1 class="affirmation" id="affirmation">Take a breath. You're here.</h1>
+      <button class="link-btn" id="next-affirmation" type="button">Another thought →</button>
+
+      <button class="sos" id="sos" type="button">
+        <span class="sos-title">I'm feeling anxious right now</span>
+        <span class="sos-sub">Start a one-minute calming breath, then ground yourself</span>
+      </button>
+      <a class="plan-link" id="now-plan" href="#me" hidden>Open my calm-down plan →</a>
+
+      <div class="card checkin" id="checkin"></div>
+
+      <h2 class="section-title">Quick picks</h2>
+      <div class="grid" id="quick-picks"></div>
+
+      <h2 class="section-title">Your saved</h2>
+      <div class="grid" id="now-saved"></div>
+    </section>
+
+    <!-- BREATHE -->
+    <section id="tab-breathe" class="panel" data-panel="breathe" hidden>
+      <h1>Breathe</h1>
+      <p class="lede">Slow breathing, especially a long exhale, is one of the most direct ways to calm your nervous system. Pick a rhythm and follow the circle.</p>
+      <div class="grid" id="breathing-list"></div>
+    </section>
+
+    <!-- EXERCISES -->
+    <section id="tab-exercises" class="panel" data-panel="exercises" hidden>
+      <h1>Exercises</h1>
+      <p class="lede">Short guided practices for grounding, letting go of tension and untangling worries. Nothing you type here is saved.</p>
+      <div class="filters" id="exercise-filters"></div>
+      <div class="grid" id="exercise-list"></div>
+    </section>
+
+    <!-- SOUNDS -->
+    <section id="tab-sounds" class="panel" data-panel="sounds" hidden>
+      <h1>Sounds</h1>
+      <p class="lede">Ambient soundscapes generated in your browser. Mix several together and set a timer to fade them out.</p>
+      <div class="sound-controls">
+        <label>Fade out after
+          <select id="sleep-timer">
+            <option value="0">never</option>
+            <option value="5">5 min</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="60">60 min</option>
+          </select>
+        </label>
+        <span class="muted" id="timer-status"></span>
+        <button class="ghost-btn" id="stop-all" type="button">Stop all</button>
+      </div>
+      <div class="grid" id="sound-list"></div>
+    </section>
+
+    <!-- MEDIA -->
+    <section id="tab-media" class="panel" data-panel="media" hidden>
+      <h1>Watch &amp; listen</h1>
+      <p class="lede">Your library of meditations, relaxing music and videos. Paste a YouTube video or playlist link to play it here, or any other link (Spotify, podcasts, articles) to open it.</p>
+      <form class="add-form" id="add-media">
+        <input name="title" placeholder="Title, e.g. 10-minute body scan" required />
+        <input name="url" type="url" placeholder="https://…" required />
+        <select name="kind">
+          <option value="video">Video / meditation</option>
+          <option value="music">Music</option>
+          <option value="other">Other</option>
+        </select>
+        <input name="tags" placeholder="Tags (comma separated)" />
+        <button class="primary-btn" type="submit">Add</button>
+      </form>
+      <div class="filters" id="media-filters"></div>
+      <div class="grid" id="media-list"></div>
+    </section>
+
+    <!-- SAVED -->
+    <section id="tab-saved" class="panel" data-panel="saved" hidden>
+      <h1>Saved</h1>
+      <p class="lede">Everything you've bookmarked, in one place. Bookmarks live in this browser only.</p>
+      <div class="grid" id="saved-list"></div>
+    </section>
+
+    <!-- ME -->
+    <section id="tab-me" class="panel" data-panel="me" hidden>
+      <h1>Me</h1>
+      <p class="lede">Your personal calm-down plan, how you've been feeling, and reminders. Everything here stays in this browser.</p>
+
+      <h2 class="section-title">My calm-down plan</h2>
+      <p class="muted">Fill this in on a calm day, so it's ready for a hard one.</p>
+      <div class="plan-grid" id="plan"></div>
+
+      <h2 class="section-title">How I've been feeling</h2>
+      <div class="card" id="history"></div>
+
+      <h2 class="section-title">Gentle reminders</h2>
+      <form class="card reminder-form" id="reminder">
+        <label>At <input type="time" name="time" value="15:00" required /></label>
+        <label>Repeat
+          <select name="repeat">
+            <option value="daily">every day</option>
+            <option value="weekdays">on weekdays</option>
+          </select>
+        </label>
+        <input name="msg" value="Take a minute to breathe" aria-label="Reminder message" />
+        <button class="primary-btn" type="submit">Add to my calendar</button>
+        <p class="muted" id="reminder-status">Downloads a calendar file with a repeating reminder. Open it to add it to Apple Calendar, Outlook or Google Calendar.</p>
+      </form>
+
+      <h2 class="section-title">My data</h2>
+      <p class="muted">Back up your bookmarks, links, plan and history, or move them to another browser.</p>
+      <div class="data-tools">
+        <button class="ghost-btn" id="export-data" type="button">Export my data</button>
+        <label class="ghost-btn">Import<input type="file" id="import-data" accept="application/json" hidden /></label>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    This app is a self-help tool, not a substitute for professional care.
+    If you're in crisis or thinking about harming yourself, contact your local emergency number
+    or find a free helpline at <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.
+  </footer>
+
+  <!-- Player overlay (breathing / exercise / video) -->
+  <dialog class="player" id="player">
+    <button class="close" id="player-close" type="button" aria-label="Close">×</button>
+    <div id="player-body"></div>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

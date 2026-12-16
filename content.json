@@ -1,0 +1,159 @@
+{
+  "breathing": [
+    {
+      "id": "breath-box",
+      "title": "Box breathing",
+      "summary": "Even, steady rhythm. Good for steadying your focus before something stressful.",
+      "tags": ["focus", "beginner"],
+      "phases": [
+        { "label": "Breathe in", "secs": 4, "scale": 1 },
+        { "label": "Hold", "secs": 4, "scale": 1 },
+        { "label": "Breathe out", "secs": 4, "scale": 0 },
+        { "label": "Hold", "secs": 4, "scale": 0 }
+      ]
+    },
+    {
+      "id": "breath-sigh",
+      "title": "Physiological sigh",
+      "summary": "Two inhales through the nose, one long exhale through the mouth. One of the quickest ways to take the edge off.",
+      "tags": ["fast relief"],
+      "phases": [
+        { "label": "Inhale", "secs": 2, "scale": 0.75 },
+        { "label": "Top up", "secs": 1, "scale": 1 },
+        { "label": "Long exhale", "secs": 6, "scale": 0 }
+      ]
+    },
+    {
+      "id": "breath-478",
+      "title": "4-7-8 breathing",
+      "summary": "The long exhale switches on your body's calming response. Nice before sleep.",
+      "tags": ["sleep", "calming"],
+      "phases": [
+        { "label": "Breathe in", "secs": 4, "scale": 1 },
+        { "label": "Hold", "secs": 7, "scale": 1 },
+        { "label": "Breathe out", "secs": 8, "scale": 0 }
+      ]
+    },
+    {
+      "id": "breath-coherent",
+      "title": "Coherent breathing",
+      "summary": "About six breaths a minute. Gentle and easy to keep up for several minutes.",
+      "tags": ["calming", "beginner"],
+      "phases": [
+        { "label": "Breathe in", "secs": 5, "scale": 1 },
+        { "label": "Breathe out", "secs": 5, "scale": 0 }
+      ]
+    }
+  ],
+
+  "exercises": [
+    {
+      "id": "ex-54321",
+      "title": "5-4-3-2-1 grounding",
+      "summary": "Bring yourself back to the present moment through your senses.",
+      "tags": ["panic", "grounding"],
+      "minutes": 3,
+      "steps": [
+        { "text": "Pause. Plant your feet on the floor and let your shoulders drop." },
+        { "text": "Name 5 things you can see. Look for small details: a texture, a shadow, a color.", "input": 5 },
+        { "text": "Name 4 things you can feel. Your clothes, the chair, the air on your skin.", "input": 4 },
+        { "text": "Name 3 things you can hear, near or far.", "input": 3 },
+        { "text": "Name 2 things you can smell. If nothing comes, name two smells you like.", "input": 2 },
+        { "text": "Name 1 thing you can taste, or one kind thing you can say to yourself.", "input": 1 },
+        { "text": "Take one slow breath. You're here, right now, and you got through this moment." }
+      ]
+    },
+    {
+      "id": "ex-pmr",
+      "title": "Progressive muscle relaxation",
+      "summary": "Tense and release muscle groups to let go of tension you're holding without noticing.",
+      "tags": ["tension", "sleep"],
+      "minutes": 6,
+      "steps": [
+        { "text": "Sit or lie down comfortably. Close your eyes if that feels okay.", "secs": 10 },
+        { "text": "Hands: make tight fists… hold…", "secs": 7 },
+        { "text": "…and release. Notice the difference.", "secs": 15 },
+        { "text": "Arms: bend your elbows and tense your biceps… hold…", "secs": 7 },
+        { "text": "…and let them go heavy.", "secs": 15 },
+        { "text": "Shoulders: lift them up to your ears… hold…", "secs": 7 },
+        { "text": "…and drop them. Let them sink.", "secs": 15 },
+        { "text": "Face: scrunch your eyes, forehead and jaw… hold…", "secs": 7 },
+        { "text": "…and soften everything. Unclench your jaw.", "secs": 15 },
+        { "text": "Stomach: tighten your belly… hold…", "secs": 7 },
+        { "text": "…and release. Let your breath move freely.", "secs": 15 },
+        { "text": "Legs and feet: point your toes and tense your legs… hold…", "secs": 7 },
+        { "text": "…and release. Feel the weight of your body supported.", "secs": 15 },
+        { "text": "Take a few slow breaths and notice how your body feels now.", "secs": 20 }
+      ]
+    },
+    {
+      "id": "ex-bodyscan",
+      "title": "Short body scan",
+      "summary": "Move your attention slowly through your body, noticing without trying to change anything.",
+      "tags": ["mindfulness", "sleep"],
+      "minutes": 4,
+      "steps": [
+        { "text": "Settle in. Take three slow breaths.", "secs": 20 },
+        { "text": "Bring your attention to the top of your head. Just notice what's there.", "secs": 20 },
+        { "text": "Move down to your face, jaw and neck. If there's tension, breathe into it.", "secs": 25 },
+        { "text": "Your shoulders, arms and hands. Warm, cool, heavy, tingling. Whatever is there is fine.", "secs": 25 },
+        { "text": "Your chest and belly, rising and falling with your breath.", "secs": 25 },
+        { "text": "Your hips, legs, and finally your feet.", "secs": 25 },
+        { "text": "Now sense your whole body at once, breathing.", "secs": 25 },
+        { "text": "When you're ready, wiggle your fingers and toes and come back." }
+      ]
+    },
+    {
+      "id": "ex-reframe",
+      "title": "Untangle a worry",
+      "summary": "A short thought record: write the worry down and look at it from a few angles.",
+      "tags": ["worry", "thinking"],
+      "minutes": 5,
+      "steps": [
+        { "text": "What's the worry? Write it as a single sentence.", "input": 1 },
+        { "text": "How strongly do you believe it right now, from 0 to 100?", "input": 1 },
+        { "text": "What evidence supports it? What evidence doesn't?", "input": 2 },
+        { "text": "If a good friend had this thought, what would you tell them?", "input": 1 },
+        { "text": "What's a more balanced way to see it?", "input": 1 },
+        { "text": "Is there one small thing you could do about it, today or not at all?", "input": 1 },
+        { "text": "Re-rate it: how strongly do you believe the original worry now?", "input": 1 }
+      ]
+    },
+    {
+      "id": "ex-cold",
+      "title": "Quick reset (cold & breath)",
+      "summary": "For a spike of panic: use cold and a long exhale to slow your heart rate down.",
+      "tags": ["panic", "fast relief"],
+      "minutes": 2,
+      "steps": [
+        { "text": "Hold something cold (cold water on your face or wrists, an ice cube, a cold can).", "secs": 20 },
+        { "text": "Breathe in through your nose for 4…", "secs": 4 },
+        { "text": "…and out slowly through your mouth for 6.", "secs": 6 },
+        { "text": "Again: in for 4…", "secs": 4 },
+        { "text": "…out for 6. Slower if you can.", "secs": 6 },
+        { "text": "Remind yourself: this feeling is uncomfortable, but it's not dangerous, and it will pass.", "secs": 10 },
+        { "text": "Look around and name three things you can see." }
+      ]
+    }
+  ],
+
+  "sounds": [
+    { "id": "snd-rain", "title": "Soft rain", "summary": "Gentle, steady pink noise.", "generator": "rain" },
+    { "id": "snd-ocean", "title": "Ocean waves", "summary": "Slow swells rolling in and out.", "generator": "ocean" },
+    { "id": "snd-brown", "title": "Deep hum", "summary": "Warm brown noise. Great for blocking out distractions.", "generator": "brown" },
+    { "id": "snd-wind", "title": "Wind", "summary": "Airy gusts rising and falling.", "generator": "wind" },
+    { "id": "snd-drone", "title": "Calm drone", "summary": "A soft, slowly shifting chord.", "generator": "drone" }
+  ],
+
+  "media": [],
+
+  "affirmations": [
+    "This feeling is temporary. It has passed before and it will pass again.",
+    "I don't have to solve everything right now. Just the next breath.",
+    "Anxiety is a false alarm, not a fact.",
+    "I can feel this and still be okay.",
+    "Slow is fine. Small steps count.",
+    "My body is trying to protect me. I can tell it that I'm safe.",
+    "I've handled hard moments before."
+  ]
+}
