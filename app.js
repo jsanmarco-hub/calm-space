@@ -668,14 +668,61 @@ function updateTimerStatus() {
 $('#sleep-timer').addEventListener('change', () => { clearSleepTimer(); ensureSleepTimer(); });
 $('#stop-all').addEventListener('click', () => { clearTimeout(audio.fadeTimeout); stopAll(); });
 
-// ---------- export / import ----------
+// ---------- export / import / sync ----------
+const exportData = ({ history = true } = {}) => ({
+  v: 1,
+  bookmarks: [...state.bookmarks], media: state.customMedia, volumes: state.volumes,
+  plan: state.plan, settings: state.settings,
+  ...(history ? { checkins: state.checkins } : {}),
+});
+
+// Adds everything from `data` that this device doesn't have yet. Never deletes.
+function mergeData(data) {
+  if (!data || typeof data !== 'object') throw new Error('Not Breathing Room data');
+  if (Array.isArray(data.bookmarks)) state.bookmarks = new Set([...state.bookmarks, ...data.bookmarks.filter((b) => typeof b === 'string')]);
+  if (Array.isArray(data.media)) {
+    const have = new Set(state.customMedia.map((m) => m.id));
+    state.customMedia.push(...data.media.filter((m) => m?.id && typeof m.url === 'string' && !have.has(m.id)));
+  }
+  if (data.volumes && typeof data.volumes === 'object') state.volumes = { ...data.volumes, ...state.volumes };
+  if (Array.isArray(data.checkins)) {
+    const have = new Set(state.checkins.map((c) => c.ts));
+    state.checkins.push(...data.checkins.filter((c) => c?.ts && !have.has(c.ts)));
+    state.checkins.sort((a, b) => a.ts - b.ts);
+  }
+  if (data.plan && typeof data.plan === 'object') {
+    for (const k of ['signs', 'helps']) {
+      if (!Array.isArray(data.plan[k])) continue;
+      const have = new Set(state.plan[k].map((t) => t.toLowerCase()));
+      state.plan[k].push(...data.plan[k].filter((t) => typeof t === 'string' && !have.has(t.toLowerCase())));
+    }
+    if (Array.isArray(data.plan.people)) {
+      const key = (p) => `${p.name}|${p.phone}`.toLowerCase();
+      const have = new Set(state.plan.people.map(key));
+      state.plan.people.push(...data.plan.people.filter((p) => p?.name && !have.has(key(p))));
+    }
+    const note = typeof data.plan.note === 'string' ? data.plan.note.trim() : '';
+    if (note && !state.plan.note.includes(note)) state.plan.note = state.plan.note.trim() ? `${state.plan.note.trim()}\n\n${note}` : note;
+  }
+  store.write(LS.bookmarks, [...state.bookmarks]);
+  store.write(LS.media, state.customMedia);
+  store.write(LS.volumes, state.volumes);
+  store.write(LS.checkins, state.checkins);
+  savePlan();
+  renderAll();
+}
+
+function summarize(data) {
+  const n = (x) => (Array.isArray(x) ? x.length : 0);
+  const planItems = n(data.plan?.signs) + n(data.plan?.helps) + n(data.plan?.people) + (data.plan?.note?.trim() ? 1 : 0);
+  return [
+    [n(data.bookmarks), 'bookmark'], [n(data.media), 'link'], [planItems, 'plan item'], [n(data.checkins), 'check-in'],
+  ].filter(([c]) => c).map(([c, w]) => `${c} ${w}${c === 1 ? '' : 's'}`).join(', ') || 'nothing new';
+}
+
 $('#export-data').addEventListener('click', () => {
-  const data = {
-    bookmarks: [...state.bookmarks], media: state.customMedia, volumes: state.volumes,
-    checkins: state.checkins, plan: state.plan, settings: state.settings,
-  };
   const a = el('a', {
-    href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })),
+    href: URL.createObjectURL(new Blob([JSON.stringify(exportData(), null, 2)], { type: 'application/json' })),
     download: 'breathing-room-data.json',
   });
   a.click();
@@ -685,35 +732,121 @@ $('#import-data').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const data = JSON.parse(await file.text());
-    if (Array.isArray(data.bookmarks)) state.bookmarks = new Set([...state.bookmarks, ...data.bookmarks]);
-    if (Array.isArray(data.media)) {
-      const have = new Set(state.customMedia.map((m) => m.id));
-      state.customMedia.push(...data.media.filter((m) => m?.id && m.url && !have.has(m.id)));
-    }
-    if (data.volumes && typeof data.volumes === 'object') Object.assign(state.volumes, data.volumes);
-    if (Array.isArray(data.checkins)) {
-      const have = new Set(state.checkins.map((c) => c.ts));
-      state.checkins.push(...data.checkins.filter((c) => c?.ts && !have.has(c.ts)));
-      state.checkins.sort((a, b) => a.ts - b.ts);
-      store.write(LS.checkins, state.checkins);
-    }
-    if (data.plan && typeof data.plan === 'object') {
-      for (const k of ['signs', 'helps', 'people']) {
-        if (Array.isArray(data.plan[k])) state.plan[k] = [...state.plan[k], ...data.plan[k]];
-      }
-      if (typeof data.plan.note === 'string' && !state.plan.note) state.plan.note = data.plan.note;
-      savePlan();
-    }
-    store.write(LS.bookmarks, [...state.bookmarks]);
-    store.write(LS.media, state.customMedia);
-    store.write(LS.volumes, state.volumes);
-    renderAll();
+    mergeData(JSON.parse(await file.text()));
+    flash('#sync-status', 'Imported.');
   } catch {
     alert("That file couldn't be read.");
   }
   e.target.value = '';
 });
+
+// Sync links carry the data in the #fragment, which browsers never send to the server.
+const b64url = {
+  encode(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  },
+  decode(str) {
+    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  },
+};
+const canCompress = typeof CompressionStream === 'function';
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+
+async function makeSyncLink(opts) {
+  const json = new TextEncoder().encode(JSON.stringify(exportData(opts)));
+  const payload = canCompress ? `1.${b64url.encode(await pipe(json, new CompressionStream('deflate-raw')))}` : `0.${b64url.encode(json)}`;
+  return `${location.origin}${location.pathname}#sync=${payload}`;
+}
+
+async function readSyncLink(text) {
+  const m = String(text).match(/#sync=([01])\.([\w-]+)/);
+  if (!m) throw new Error('Not a sync link');
+  let bytes = b64url.decode(m[2]);
+  if (m[1] === '1') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function flash(sel, msg) {
+  const n = $(sel);
+  if (!n) return;
+  n.textContent = msg;
+  setTimeout(() => { if (n.textContent === msg) n.textContent = ''; }, 6000);
+}
+
+async function openSendDialog() {
+  const { qrSvg } = await import('./qr.js');
+  const includeHistory = el('input', { type: 'checkbox', checked: true });
+  const qr = el('div', { class: 'qr' });
+  const note = el('p', { class: 'muted', style: 'text-align:center' });
+  const copyBtn = el('button', { class: 'primary-btn', type: 'button' }, 'Copy link');
+  const shareBtn = navigator.share && el('button', { class: 'ghost-btn', type: 'button' }, 'Share… (AirDrop)');
+  let link = '';
+
+  const refresh = async () => {
+    link = await makeSyncLink({ history: includeHistory.checked });
+    const svgText = qrSvg(link);
+    if (svgText) {
+      qr.innerHTML = svgText;
+      note.textContent = 'Scan with your iPhone camera, or copy the link and paste it on the other device.';
+    } else {
+      qr.replaceChildren(el('p', { class: 'muted' }, 'Too much data for a QR code.'));
+      note.textContent = 'Turn off history, or use Copy link / Share instead.';
+    }
+  };
+  includeHistory.addEventListener('change', refresh);
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link); copyBtn.textContent = 'Copied ✓'; } catch { prompt('Copy this link:', link); }
+    setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 2500);
+  });
+  shareBtn?.addEventListener('click', () => navigator.share({ title: 'Breathing Room sync', url: link }).catch(() => {}));
+
+  openPlayer(
+    el('div', { class: 'player-head' }, el('h2', {}, 'Send to your other device'),
+      el('p', {}, 'This link carries your bookmarks, links and plan. Only send it to yourself.')),
+    el('label', { class: 'check-row' }, includeHistory, ' Include my feelings history'),
+    qr, note,
+    el('div', { class: 'player-row' }, copyBtn, shareBtn),
+  );
+  await refresh();
+}
+
+async function receive(text) {
+  let data;
+  try { data = await readSyncLink(text); } catch {
+    alert("That doesn't look like a Breathing Room sync link.");
+    return;
+  }
+  const add = el('button', {
+    class: 'primary-btn', type: 'button',
+    onclick: () => {
+      try { mergeData(data); } catch { alert("That link couldn't be read."); return; }
+      player.close();
+      location.hash = '#me';
+      flash('#sync-status', 'Added from your other device ✓');
+    },
+  }, 'Add to this device');
+  openPlayer(
+    el('div', { class: 'player-head' }, el('h2', {}, 'Add from your other device?'),
+      el('p', {}, `This link has ${summarize(data)}. Anything already here stays; nothing gets deleted.`)),
+    el('div', { class: 'player-row', style: 'margin-top:1.5rem' },
+      add, el('button', { class: 'ghost-btn', type: 'button', onclick: () => player.close() }, 'Cancel')),
+  );
+}
+
+$('#send-sync').addEventListener('click', openSendDialog);
+$('#receive-sync').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = e.target.elements.link;
+  receive(input.value.trim());
+  input.value = '';
+});
+$('#paste-sync')?.addEventListener('click', async () => {
+  try { receive(await navigator.clipboard.readText()); } catch { $('#receive-sync input').focus(); }
+});
+
 
 
 // ---------- check-ins & before/after ratings ----------
@@ -995,10 +1128,14 @@ $('#sos').addEventListener('click', () => {
 });
 window.addEventListener('hashchange', showTab);
 
+const incomingSync = location.hash.startsWith('#sync=') ? location.hash : null;
+if (incomingSync) history.replaceState(null, '', `${location.pathname}#me`);
+
 try {
   state.content = await loadContent();
   renderAll();
   showTab();
+  if (incomingSync) receive(incomingSync);
 } catch (err) {
   console.error(err);
   $('main').replaceChildren(el('p', { class: 'lede' },

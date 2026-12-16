@@ -22,6 +22,12 @@ Then open http://127.0.0.1:8942. (It needs a local server because it loads `cont
 
 Also: a "How are you feeling?" check-in on the Now tab, optional before/after ratings in every breathing pattern and exercise, and a **Voice** toggle that reads the guidance out loud.
 
+## Moving data between devices
+
+**Me → Send…** makes a sync link (and QR code) holding your bookmarks, links, plan and, optionally, your history. The data is compressed into the part of the link after `#`, which browsers never send to a server. Opening the link on the other device asks before adding anything. Merging only adds, so deleting something on one device won't delete it on the other.
+
+On iPhone, an app opened from the Home Screen keeps its data separate from Safari. Scanning a QR code opens Safari, so to send data into the Home Screen app, copy the link on your Mac and use **Me → Receive → Paste from clipboard** on the iPhone (Universal Clipboard).
+
 ## Install / offline
 
 The app has a web manifest and a service worker, so once it has been opened it works offline (except YouTube) and can be installed: in Chrome use the install icon in the address bar; in Safari use *File → Add to Dock*. To install it on a phone it must be served over HTTPS (for example GitHub Pages or Netlify), then use *Add to Home Screen*.

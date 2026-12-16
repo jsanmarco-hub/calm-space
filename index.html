@@ -139,11 +139,27 @@
         <p class="muted" id="reminder-status">Downloads a calendar file with a repeating reminder. Open it to add it to Apple Calendar, Outlook or Google Calendar.</p>
       </form>
 
-      <h2 class="section-title">My data</h2>
-      <p class="muted">Back up your bookmarks, links, plan and history, or move them to another browser.</p>
+      <h2 class="section-title">My data &amp; other devices</h2>
+      <div class="plan-grid">
+        <div class="card plan-card">
+          <h3>Send to my other device</h3>
+          <p>Make a link (and QR code) with your bookmarks, links, plan and history. It goes straight to your other device, never through a server.</p>
+          <div class="actions"><button class="primary-btn" id="send-sync" type="button">Send…</button></div>
+        </div>
+        <div class="card plan-card">
+          <h3>Receive from my other device</h3>
+          <p>Paste a sync link here. On iPhone, use this if you open the app from your Home Screen: copy the link on your Mac and it shows up on your iPhone's clipboard.</p>
+          <form class="inline-form" id="receive-sync">
+            <input name="link" placeholder="Paste a sync link" aria-label="Sync link" autocomplete="off" required />
+            <button class="ghost-btn" type="submit">Add</button>
+          </form>
+          <button class="link-btn" id="paste-sync" type="button">Paste from clipboard</button>
+        </div>
+      </div>
+      <p class="muted" id="sync-status" aria-live="polite"></p>
       <div class="data-tools">
-        <button class="ghost-btn" id="export-data" type="button">Export my data</button>
-        <label class="ghost-btn">Import<input type="file" id="import-data" accept="application/json" hidden /></label>
+        <button class="ghost-btn" id="export-data" type="button">Export a backup file</button>
+        <label class="ghost-btn">Import a backup file<input type="file" id="import-data" accept="application/json" hidden /></label>
       </div>
     </section>
   </main>

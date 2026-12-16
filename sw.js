@@ -1,6 +1,6 @@
 // Network first, so edits show up right away; falls back to the cache when offline.
-const CACHE = 'breathing-room-v1';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'breathing-room-v2';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'qr.js', 'content.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

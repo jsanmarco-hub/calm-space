@@ -259,6 +259,11 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; 
 .reminder-form > input { flex: 1; min-width: 200px; }
 .reminder-form p { flex-basis: 100%; margin: 0; }
 
+.qr { width: min(400px, 100%); margin: 1rem auto .5rem; border-radius: 14px; overflow: hidden; background: #fff; }
+.qr svg { display: block; width: 100%; height: auto; }
+.qr p { padding: 2rem 1rem; margin: 0; text-align: center; }
+.check-row { display: flex; justify-content: center; align-items: center; gap: .4rem; margin-top: 1rem; color: var(--muted); }
+.plan-card p { font-size: .93rem; }
 .voice-btn[aria-pressed="true"] { background: var(--sage-soft); border-color: var(--sage); }
 
 .footer {
